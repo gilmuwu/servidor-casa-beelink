@@ -1,0 +1,63 @@
+services:
+  jellyfin:
+    image: lscr.io/linuxserver/jellyfin:latest
+    container_name: jellyfin
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Bogota
+    volumes:
+      - /srv/servidor/config/jellyfin:/config
+      - /mnt/media:/data:ro,rslave
+    ports:
+      - "8096:8096"
+    devices:
+      - /dev/dri:/dev/dri
+    restart: unless-stopped
+
+  navidrome:
+    image: deluan/navidrome:latest
+    container_name: navidrome
+    user: "1000:1000"
+    environment:
+      - ND_SCANSCHEDULE=1h
+      - ND_LOGLEVEL=info
+      - ND_DEFAULTLANGUAGE=es
+      - ND_MUSICFOLDER=/media/gdrive/Musica
+      - TZ=America/Bogota
+    volumes:
+      - /srv/servidor/config/navidrome:/data
+      - /mnt/media:/media:ro,rslave
+    ports:
+      - "4533:4533"
+    restart: unless-stopped
+
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Bogota
+      - WEBUI_PORT=8085
+    volumes:
+      - /srv/servidor/config/qbittorrent:/config
+      - /srv/servidor/descargas:/downloads
+    ports:
+      - "8085:8085"
+      - "6881:6881"
+      - "6881:6881/udp"
+    restart: unless-stopped
+
+  vaultwarden:
+    image: vaultwarden/server:latest
+    container_name: vaultwarden
+    environment:
+      - WEBSOCKET_ENABLED=true
+      - SIGNUPS_ALLOWED=true
+      - TZ=America/Bogota
+    volumes:
+      - /srv/servidor/config/vaultwarden:/data
+    ports:
+      - "8222:80"
+    restart: unless-stopped
