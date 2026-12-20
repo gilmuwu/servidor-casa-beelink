@@ -153,9 +153,14 @@ WantedBy=multi-user.target
 EOF
 systemctl daemon-reload
 
-echo "[6/8] Instalando Panel Visual Web CasaOS y Docker..."
+echo "[6/8] Instalando Docker y Panel Visual Web CasaOS..."
+if ! command -v docker >/dev/null 2>&1; then
+  curl -fsSL https://get.docker.com | sh
+fi
+systemctl enable --now docker || true
+
 if ! command -v casaos >/dev/null 2>&1; then
-  curl -fsSL https://get.casaos.io | bash
+  curl -fsSL https://get.casaos.io | bash || echo "Aviso: CasaOS reporto una advertencia, continuando con los contenedores..."
 fi
 
 if [[ -n "$USUARIO_NORMAL" ]] && getent group docker >/dev/null 2>&1; then
